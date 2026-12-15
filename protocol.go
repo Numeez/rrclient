@@ -90,9 +90,16 @@ func decodeResponse(r io.Reader) (Value, error) {
 	if err != nil {
 		return Value{}, err
 	}
-	value, err := decodeValue(bytes.NewReader(data))
+	if len(data) == 0 {
+		return Value{}, errors.New("empty response")
+	}
+	br := bytes.NewReader(data)
+	value, err := decodeValue(br)
 	if err != nil {
 		return Value{}, err
+	}
+	if br.Len() != 0 {
+		return Value{}, fmt.Errorf("%d unexpected bytes after value", br.Len())
 	}
 
 	return value, nil

@@ -352,12 +352,12 @@ func TestIntegrationExpiredContext(t *testing.T) {
 	if errors.As(err, &se) {
 		t.Fatalf("expected an I/O error, got server error %v", se)
 	}
-	if _, err := c.Do(context.Background(), "ping"); err == nil {
-		t.Error("expected the client to be broken after a deadline failure")
+	if v := mustDo(t, c, "ping"); v.Kind != KindStr {
+		t.Errorf("ping after reconnect: got %+v", v)
 	}
 }
 
-func TestIntegrationIdleTimeoutBreaksConnection(t *testing.T) {
+func TestIntegrationReconnectAfterIdleTimeout(t *testing.T) {
 	if testing.Short() {
 		t.Skip("slow: waits for the server's idle timeout")
 	}
@@ -371,8 +371,21 @@ func TestIntegrationIdleTimeoutBreaksConnection(t *testing.T) {
 	if _, err := c.Do(ctx, "ping"); err == nil {
 		t.Fatal("expected an error after the server closed the idle connection, got nil")
 	}
-	if _, err := c.Do(ctx, "ping"); err == nil {
-		t.Error("expected later calls to fail fast on a broken client")
+	if v := mustDo(t, c, "ping"); v.Kind != KindStr {
+		t.Errorf("ping after reconnect: got %+v", v)
+	}
+}
+
+func TestIntegrationCloseIsIdempotent(t *testing.T) {
+	c := newTestClient(t)
+	if err := c.Close(); err != nil {
+		t.Fatalf("first close: %v", err)
+	}
+	if err := c.Close(); err != nil {
+		t.Fatalf("second close: %v", err)
+	}
+	if v := mustDo(t, c, "ping"); v.Kind != KindStr {
+		t.Errorf("ping after close reconnects: got %+v", v)
 	}
 }
 
