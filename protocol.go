@@ -1,4 +1,4 @@
-package main
+package rrclient
 
 import (
 	"bytes"
@@ -36,6 +36,23 @@ const (
 	KindDbl
 	KindArr
 )
+
+func (k Kind) String() string {
+	switch k {
+	case KindNil:
+		return "nil"
+	case KindStr:
+		return "str"
+	case KindInt:
+		return "int"
+	case KindDbl:
+		return "dbl"
+	case KindArr:
+		return "arr"
+	default:
+		return fmt.Sprintf("Kind(%d)", int(k))
+	}
+}
 
 const maxLen = 32 << 20
 const maxDepth = 32
