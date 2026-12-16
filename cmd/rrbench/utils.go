@@ -1,11 +1,14 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"flag"
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/Numeez/rrclient"
 )
 
 type config struct {
@@ -63,4 +66,28 @@ func InitConfig() config {
 	cfg.cmd = strings.ToLower(cfg.cmd)
 	return cfg
 
+}
+
+func prefill(cfg config) error {
+	switch cfg.cmd {
+	case "get", "set":
+		client, err := rrclient.Dial(cfg.address, time.Second*5)
+		if err != nil {
+			return err
+		}
+		defer client.Close()
+		value := strings.Repeat("x", cfg.size)
+		for i := range cfg.keys {
+			key := keyName(i)
+			if err := client.Set(context.Background(), key, value); err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
+}
+
+func keyName(i int) string {
+	return fmt.Sprintf("key:%d", i)
 }
