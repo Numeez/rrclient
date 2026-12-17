@@ -135,10 +135,6 @@ func decodeValue(r io.Reader) (Value, error) {
 	return decodeValueDepth(r, 0)
 }
 
-func u32le(n uint32) []byte {
-	return binary.LittleEndian.AppendUint32(nil, n)
-
-}
 
 func decodeValueDepth(r io.Reader, depth int) (Value, error) {
 	var tag [1]byte

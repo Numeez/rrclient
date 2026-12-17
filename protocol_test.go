@@ -11,6 +11,10 @@ import (
 func u64le(n uint64) []byte {
 	return binary.LittleEndian.AppendUint64(nil, n)
 }
+func u32le(n uint32) []byte {
+	return binary.LittleEndian.AppendUint32(nil, n)
+
+}
 
 func f64le(f float64) []byte {
 	return u64le(math.Float64bits(f))

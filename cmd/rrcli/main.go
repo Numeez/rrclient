@@ -28,6 +28,12 @@ func main() {
 		log.Fatal(err)
 	}
 
+	_, err = client.Do(ctx, "zadd", "name", "10", "alice")
+	var se *rrclient.ServerError
+	if errors.As(err, &se) {
+		fmt.Println("server rejected the command:", se.Msg)
+	}
+
 	value, found, err := client.Get(ctx, "name")
 	if err != nil {
 		log.Fatal(err)
@@ -41,10 +47,4 @@ func main() {
 		log.Fatal(err)
 	}
 	fmt.Println("deleted:", deleted)
-
-	_, err = client.Do(ctx, "zadd", "board", "10", "alice")
-	var se *rrclient.ServerError
-	if errors.As(err, &se) {
-		fmt.Println("server rejected the command:", se.Msg)
-	}
 }
